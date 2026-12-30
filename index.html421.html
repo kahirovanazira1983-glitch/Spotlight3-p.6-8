@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spotlight 3: Starter Unit (стр. 4–8) — Большой квест с Чаклзом!</title>
+<style>
+  :root {
+    --primary: #FF595E;
+    --secondary: #FFCA3A;
+    --accent: #8AC926;
+    --blue: #1982C4;
+    --purple: #6A4C93;
+    --bg: #FFF9EC;
+    --card: #FFFFFF;
+    --text: #2B2D42;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body {
+    background: linear-gradient(135deg, #FFECD2 0%, #FCB69F 50%, #A1C4FD 100%);
+    min-height: 100vh;
+    color: var(--text);
+    padding-bottom: 40px;
+  }
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  header {
+    background: linear-gradient(90deg, #FF595E, #FF924C, #FFCA3A);
+    color: white;
+    padding: 20px;
+    border-radius: 24px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    text-align: center;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  header h1 { font-size: 1.9rem; text-shadow: 2px 2px 0 rgba(0,0,0,0.15); margin-bottom: 6px; }
+  header p { font-size: 1.05rem; opacity: 0.95; font-weight: 500; }
+
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--card);
+    padding: 12px 18px;
+    border-radius: 18px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    margin-bottom: 18px;
+  }
+  .stars-badge {
+    background: linear-gradient(45deg, #FFD166, #F77F00);
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.25rem;
+    padding: 8px 18px;
+    border-radius: 50px;
+    box-shadow: 0 3px 8px rgba(247,127,0,0.3);
+  }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 10px 16px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.12); }
+  .btn:active { transform: scale(0.97); }
+  .btn-music { background: var(--purple); color: white; }
+  .btn-music.playing { background: var(--accent); color: #1b3a05; }
+  .btn-reset { background: #E0E1DD; color: var(--text); }
+  .btn-primary { background: var(--blue); color: white; }
+  .btn-success { background: var(--accent); color: #1a3804; }
+  .btn-warn { background: var(--secondary); color: #3d2c00; }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .tab-btn {
+    background: rgba(255,255,255,0.85);
+    border: 3px solid transparent;
+    border-radius: 18px;
+    padding: 12px 10px;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    color: var(--text);
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .tab-btn.active {
+    background: white;
+    border-color: var(--primary);
+    color: var(--primary);
+    box-shadow: 0 6px 14px rgba(255,89,94,0.2);
+    transform: translateY(-2px);
+  }
+
+  .panel { display: none; background: var(--card); border-radius: 24px; padding: 24px; box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+  .panel.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  h2 { color: var(--blue); margin-bottom: 14px; font-size: 1.5rem; }
+  h3 { color: var(--purple); margin: 16px 0 10px; font-size: 1.2rem; }
+
+  /* Шпаргалка */
+  .cheat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .word-card {
+    background: #F8F9FA;
+    border: 2px solid #E9ECEF;
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: 0.2s;
+  }
+  .word-card:hover { border-color: var(--blue); background: #F0F8FF; }
+  .word-top { display: flex; justify-content: space-between; align-items: center; }
+  .word-en { font-size: 1.15rem; font-weight: 800; color: var(--blue); }
+  .word-tr { font-size: 0.85rem; color: #6C757D; font-family: monospace; }
+  .word-ru { font-size: 1rem; font-weight: 600; margin-top: 4px; color: var(--text); }
+  .speak-btn {
+    background: var(--secondary);
+    border: none;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .speak-btn:hover { background: #ffb703; }
+
+  .rule-box {
+    background: #FFF3CD;
+    border-left: 6px solid #FFCA3A;
+    padding: 14px 18px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+  }
+  .rule-box p { margin-bottom: 6px; line-height: 1.5; }
+
+  /* Игры */
+  .game-selector {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .game-pill {
+    background: #F1FAEE;
+    border: 2px solid #A8DADC;
+    border-radius: 16px;
+    padding: 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: 0.2s;
+    position: relative;
+  }
+  .game-pill:hover { transform: translateY(-2px); border-color: var(--blue); }
+  .game-pill.current { background: #E0FBFC; border-color: var(--blue); box-shadow: 0 4px 10px rgba(25,130,196,0.2); }
+  .game-pill.done { background: #E9F5DB; border-color: var(--accent); }
+  .game-pill .g-num { font-size: 0.8rem; font-weight: 800; color: var(--purple); text-transform: uppercase; }
+  .game-pill .g-title { font-size: 0.98rem; font-weight: 700; margin: 4px 0; }
+  .game-pill .g-stars { font-size: 0.85rem; color: #E07A5F; font-weight: 800; }
+
+  .game-stage {
+    background: #F8F9FA;
+    border: 3px dashed #CED4DA;
+    border-radius: 22px;
+    padding: 22px;
+    min-height: 280px;
+  }
+  .q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+  .q-prompt { font-size: 1.3rem; font-weight: 800; color: var(--text); margin-bottom: 16px; }
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .opt-btn {
+    background: white;
+    border: 3px solid #DEE2E6;
+    border-radius: 16px;
+    padding: 14px 16px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+    text-align: center;
+  }
+  .opt-btn:hover { border-color: var(--blue); background: #F0F8FF; }
+  .opt-btn.correct { background: #D8F3DC; border-color: #2D6A4F; color: #1B4332; }
+  .opt-btn.wrong { background: #FFE5EC; border-color: #D90429; color: #800F2F; }
+
+  /* Интерактивная комната I Spy (стр. 8) */
+  .room-scene {
+    background: linear-gradient(180deg, #E3F2FD 0%, #FFF8E1 65%, #D7CCC8 65%, #BCAAA4 100%);
+    border: 4px solid #FFCA3A;
+    border-radius: 20px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .room-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .room-item-card {
+    background: white;
+    border: 3px solid #90CAF9;
+    border-radius: 16px;
+    padding: 12px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .room-item-card:hover { transform: scale(1.04); border-color: var(--primary); }
+  .room-item-card .emoji { font-size: 2.3rem; display: block; margin-bottom: 4px; }
+  .room-item-card .label { font-weight: 800; font-size: 0.95rem; color: var(--blue); }
+  .room-item-card .sub { font-size: 0.8rem; color: #666; }
+
+  /* Собери слово */
+  .letter-bank, .answer-slots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 52px;
+    padding: 10px;
+    background: white;
+    border-radius: 14px;
+    border: 2px solid #CED4DA;
+    margin-bottom: 12px;
+    justify-content: center;
+  }
+  .letter-tile {
+    background: var(--secondary);
+    color: #2B2D42;
+    font-weight: 900;
+    font-size: 1.3rem;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #D4A300;
+  }
+  .letter-tile.used { opacity: 0.3; pointer-events: none; }
+  .slot-tile {
+    background: var(--blue);
+    color: white;
+    font-weight: 900;
+    font-size: 1.3rem;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+  }
+
+  /* Подарки */
+  .gifts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .gift-card {
+    background: linear-gradient(145deg, #FFFDF7, #FFF3CD);
+    border: 3px solid #FFCA3A;
+    border-radius: 20px;
+    padding: 18px;
+    text-align: center;
+  }
+  .gift-card.locked { filter: grayscale(0.85); opacity: 0.75; background: #F1F3F5; border-color: #CED4DA; }
+  .gift-icon { font-size: 3.5rem; margin-bottom: 8px; }
+
+  /* Сертификат */
+  .cert-wrapper {
+    background: #FFFDF9;
+    border: 10px double #FF924C;
+    border-radius: 24px;
+    padding: 30px 24px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    margin-top: 16px;
+  }
+  .cert-title { font-size: 2rem; color: var(--primary); font-weight: 900; letter-spacing: 1px; margin-bottom: 8px; }
+  .cert-sub { font-size: 1.1rem; color: var(--purple); font-weight: 700; margin-bottom: 18px; }
+  .cert-name-input {
+    font-size: 1.4rem;
+    font-weight: 800;
+    text-align: center;
+    border: none;
+    border-bottom: 3px dashed var(--blue);
+    background: transparent;
+    color: var(--blue);
+    padding: 6px 12px;
+    width: 80%;
+    max-width: 380px;
+    margin: 10px 0 16px;
+  }
+  .cert-stats {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin: 16px 0;
+    font-weight: 700;
+  }
+  .cert-seal {
+    display: inline-block;
+    background: radial-gradient(circle, #FFD166, #F77F00);
+    color: white;
+    font-weight: 900;
+    padding: 14px 22px;
+    border-radius: 50px;
+    margin-top: 10px;
+    box-shadow: 0 4px 12px rgba(247,127,0,0.35);
+  }
+
+  .feedback-msg {
+    margin-top: 14px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    min-height: 28px;
+    text-align: center;
+  }
+
+  @media print {
+    body { background: white !important; padding: 0; }
+    header, .top-bar, .tabs, .no-print { display: none !important; }
+    .panel { display: none !important; }
+    #panel-cert { display: block !important; box-shadow: none !important; padding: 0 !important; }
+    .cert-wrapper { border-width: 8px; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🐵 Spotlight 3: Starter Unit (стр. 4–8) 🎒</h1>
+    <p>Интерактивный тренажёр: Знакомство, Алфавит, Школьные вещи и Игра «I Spy» в комнате!</p>
+  </header>
+
+  <div class="top-bar">
+    <div class="stars-badge">⭐ Звёзды: <span id="total-stars">0</span> / 300</div>
+    <div class="controls">
+      <button class="btn btn-music" id="music-btn" onclick="toggleMusic()">🎵 Включить музыку</button>
+      <button class="btn btn-warn" onclick="testVoice()">🔊 Проверка озвучки</button>
+      <button class="btn btn-reset" onclick="resetProgress()">🔄 Сброс</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('games', this)">🎮 10 Игр (300 ⭐)</button>
+    <button class="tab-btn" onclick="switchTab('room', this)">🔍 Комната (стр. 8)</button>
+    <button class="tab-btn" onclick="switchTab('cheat', this)">📖 Шпаргалка + Звук</button>
+    <button class="tab-btn" onclick="switchTab('gifts', this)">🎁 Сундук подарков</button>
+    <button class="tab-btn" onclick="switchTab('cert', this)">🏆 Сертификат</button>
+  </div>
+
+  <!-- ВКЛАДКА 1: 10 ИГР -->
+  <div id="panel-games" class="panel active">
+    <h2>🎮 Выбери игру (за каждую до 30 ⭐)</h2>
+    <div class="game-selector" id="game-selector"></div>
+    <div class="game-stage" id="game-stage"></div>
+  </div>
+
+  <!-- ВКЛАДКА 2: ИНТЕРАКТИВНАЯ СТРАНИЦА 8 (I SPY WITH MY LITTLE EYE) -->
+  <div id="panel-room" class="panel">
+    <h2>🔍 Страница 8: «I spy with my little eye...»</h2>
+    <div class="rule-box">
+      <p><b>Как играть по учебнику (стр. 8):</b> Учитель говорит: <i>«I spy with my little eye something beginning with C»</i> («Я вижу своим маленьким глазом что-то на букву C»). Ученик находит предмет на картинке и называет его: <b>«Chair!»</b></p>
+      <p>Нажимай на любой предмет в комнате ниже, чтобы услышать его название, букву и перевод, или запусти режим угадывания!</p>
+    </div>
+
+    <div class="room-scene">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <button class="btn btn-primary" onclick="speak('I spy with my little eye something beginning with C! Chair!')">🗣️ Озвучить диалог со стр. 8</button>
+        <button class="btn btn-success" onclick="startRoomSpy()">🎯 Мини-игра: Найди предмет на букву!</button>
+      </div>
+      <div id="room-spy-banner" style="margin-top:12px; font-size:1.15rem; font-weight:800; color:#D90429;"></div>
+      <div class="room-items" id="room-items-grid"></div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 3: ШПАРГАЛКА НА РУССКОМ С ОЗВУЧКОЙ -->
+  <div id="panel-cheat" class="panel">
+    <h2>📖 Озвученная шпаргалка (Spotlight 3, стр. 4–8)</h2>
+    <p style="margin-bottom:14px;">Нажимай на кнопку <b>🔊</b> рядом со словом или фразой, чтобы послушать правильное произношение!</p>
+
+    <h3>1. Важные фразы со страниц 4–8</h3>
+    <div class="rule-box" id="phrases-list"></div>
+
+    <h3>2. Персонажи и школьные вещи (стр. 4–7)</h3>
+    <div class="cheat-grid" id="cheat-school"></div>
+
+    <h3>3. Предметы в комнате со страницы 8 («I spy...»)</h3>
+    <div class="cheat-grid" id="cheat-room"></div>
+
+    <h3>4. Цвета и числа (повторение стр. 5–7)</h3>
+    <div class="cheat-grid" id="cheat-colors"></div>
+  </div>
+
+  <!-- ВКЛАДКА 4: ПОДАРКИ -->
+  <div id="panel-gifts" class="panel">
+    <h2>🎁 Волшебный сундук подарков Чаклза</h2>
+    <p style="margin-bottom:16px;">Зарабатывай звёзды в играх и открывай призы! Сейчас у тебя: <b id="gift-stars-count">0</b> ⭐</p>
+    <div class="gifts-grid" id="gifts-grid"></div>
+  </div>
+
+  <!-- ВКЛАДКА 5: СЕРТИФИКАТ -->
+  <div id="panel-cert" class="panel">
+    <h2>🏆 Сертификат за прохождение Spotlight 3 (Starter Unit)</h2>
+    <p class="no-print" style="margin-bottom:12px;">Впиши своё имя, нажми «Озвучить поздравление» или распечатай / сохрани в PDF!</p>
+    <div class="no-print" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+      <button class="btn btn-success" onclick="speakCongrats()">🔊 Озвучить поздравление</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨️ Распечатать / Сохранить PDF</button>
+    </div>
+
+    <div class="cert-wrapper">
+      <div style="font-size:2.5rem;">🌟🎓🐵🎓🌟</div>
+      <div class="cert-title">СЕРТИФИКАТ ЧЕМПИОНА</div>
+      <div class="cert-sub">Spotlight 3 • Starter Unit (страницы 4–8)</div>
+      <p style="font-size:1.1rem;">Настоящим подтверждается, что</p>
+      <input type="text" class="cert-name-input" id="student-name" placeholder="Впиши имя ученика..." value="Юный Знаток Английского">
+      <p style="font-size:1.05rem; max-width:600px; margin:0 auto; line-height:1.5;">
+        успешно повторил(а) знакомство с героями Ларри, Лулу и Чаклзом, английский алфавит (Spelling), школьные принадлежности и предметы в комнате по игре «I spy with my little eye»!
+      </p>
+      <div class="cert-stats">
+        <span>⭐ Набрано звёзд: <b id="cert-stars">0</b> / 300</span>
+        <span>🏅 Статус: <b id="cert-rank">Начинающий исследователь</b></span>
+        <span>📅 Дата: <b id="cert-date"></b></span>
+      </div>
+      <div class="cert-seal" id="cert-seal">✨ ОДОБРЕНО ЧАКЛЗОМ И НЯНЕЙ ШАЙН ✨</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// === ДАННЫЕ УЧЕБНИКА SPOTLIGHT 3 (СТР. 4-8) ===
+const PHRASES = [
+  { en: "Welcome back!", tr: "[уэ́лкам бэк]", ru: "С возвращением! (Добро пожаловать снова!)" },
+  { en: "Hello! I'm Lulu. How do you spell it?", tr: "[хэло́у! айм лу́лу. ха́у ду ю спэл ит?]", ru: "Привет! Я Лулу. Как это пишется по буквам?" },
+  { en: "L-U-L-U. Very simple!", tr: "[эл - ю - эл - ю. вэ́ри си́мпл!]", ru: "Л-У-Л-У. Очень просто!" },
+  { en: "What's this? It's a school bag.", tr: "[уотс зис? итс э ску́л бэг]", ru: "Что это? Это школьный портфель." },
+  { en: "Colour me red! Colour me rainbow!", tr: "[ка́ла ми рэд! ка́ла ми рэ́йнбоу!]", ru: "Раскрась меня красным! Раскрась меня радугой!" },
+  { en: "I spy with my little eye something beginning with C.", tr: "[ай спай уиз май литл ай са́мсин беги́нин уиз си]", ru: "Я вижу своим маленьким глазом что-то на букву C." },
+  { en: "Chair! Computer! Clothes!", tr: "[че́а! компьютэ! кло́уз!]", ru: "Стул! Компьютер! Одежда!" }
+];
+
+const SCHOOL_WORDS = [
+  { en: "Larry", tr: "[лэ́ри]", ru: "Ларри (мальчик)", emoji: "👦" },
+  { en: "Lulu", tr: "[лу́лу]", ru: "Лулу (девочка)", emoji: "👧" },
+  { en: "Chuckles", tr: "[ча́клз]", ru: "шимпанзе Чаклз", emoji: "🐵" },
+  { en: "Nanny Shine", tr: "[нэ́ни шайн]", ru: "няня Шайн", emoji: "👩" },
+  { en: "school bag", tr: "[ску́л бэг]", ru: "школьный портфель", emoji: "🎒" },
+  { en: "pen", tr: "[пэн]", ru: "ручка", emoji: "🖊️" },
+  { en: "pencil", tr: "[пэ́нсл]", ru: "карандаш", emoji: "✏️" },
+  { en: "rubber", tr: "[ра́бэ]", ru: "ластик", emoji: "🧽" },
+  { en: "ruler", tr: "[ру́лэ]", ru: "линейка", emoji: "📏" },
+  { en: "book", tr: "[бук]", ru: "книга / учебник", emoji: "📘" },
+  { en: "pencil case", tr: "[пэ́нсл кейс]", ru: "пенал", emoji: "👝" },
+  { en: "rainbow", tr: "[рэ́йнбоу]", ru: "радуга", emoji: "🌈" }
+];
+
+const ROOM_WORDS = [
+  { en: "chair", letter: "C", tr: "[че́а]", ru: "стул (компьютерное кресло)", emoji: "🪑" },
+  { en: "computer", letter: "C", tr: "[компью́тэ]", ru: "компьютер", emoji: "🖥️" },
+  { en: "clothes", letter: "C", tr: "[кло́уз]", ru: "одежда на кровати", emoji: "👚" },
+  { en: "bed", letter: "B", tr: "[бэд]", ru: "кровать", emoji: "🛏️" },
+  { en: "banana", letter: "B", tr: "[бэна́нэ]", ru: "банан на столе", emoji: "🍌" },
+  { en: "book", letter: "B", tr: "[бук]", ru: "книга на столе", emoji: "📖" },
+  { en: "dog", letter: "D", tr: "[дог]", ru: "собака у кровати", emoji: "🐕" },
+  { en: "desk", letter: "D", tr: "[дэск]", ru: "письменный стол", emoji: "🗄️" },
+  { en: "flowers", letter: "F", tr: "[фла́уэз]", ru: "цветы в вазе", emoji: "💐" },
+  { en: "glass", letter: "G", tr: "[глас]", ru: "стакан с водой", emoji: "🥛" },
+  { en: "hat", letter: "H", tr: "[хэт]", ru: "шляпа на кровати", emoji: "👒" },
+  { en: "lamp", letter: "L", tr: "[лэмп]", ru: "настольная лампа", emoji: "🛋️" },
+  { en: "orange", letter: "O", tr: "[о́риндж]", ru: "апельсин", emoji: "🍊" },
+  { en: "umbrella", letter: "U", tr: "[амбрэ́лэ]", ru: "зонт у двери", emoji: "☂️" },
+  { en: "window", letter: "W", tr: "[уи́ндоу]", ru: "окно со шторой", emoji: "🪟" },
+  { en: "apple", letter: "A", tr: "[эпл]", ru: "яблоко в вазе", emoji: "🍎" }
+];
+
+const COLOR_WORDS = [
+  { en: "red", tr: "[рэд]", ru: "красный", emoji: "🔴" },
+  { en: "blue", tr: "[блу]", ru: "синий / голубой", emoji: "🔵" },
+  { en: "green", tr: "[грин]", ru: "зелёный", emoji: "🟢" },
+  { en: "yellow", tr: "[йе́лоу]", ru: "жёлтый", emoji: "🟡" },
+  { en: "pink", tr: "[пинк]", ru: "розовый", emoji: "🩷" },
+  { en: "orange", tr: "[о́риндж]", ru: "оранжевый", emoji: "🟠" },
+  { en: "brown", tr: "[бра́ун]", ru: "коричневый", emoji: "🟤" },
+  { en: "white", tr: "[уа́йт]", ru: "белый", emoji: "⚪" }
+];
+
+// === СОСТОЯНИЕ ИГРОКА ===
+let gameScores = JSON.parse(localStorage.getItem('sp3_starter_scores') || '{}');
+let currentGameIdx = 0;
+let qIndex = 0;
+let currentScore = 0;
+let roomSpyTarget = null;
+
+// === ОЗВУЧКА (WEB SPEECH API) ===
+function speak(text, lang = 'en-US') {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang;
+  u.rate = 0.88;
+  u.pitch = 1.08;
+  window.speechSynthesis.speak(u);
+}
+
+function testVoice() {
+  speak("Welcome back to Spotlight 3! Let's play I spy with my little eye!");
+}
+
+function speakCongrats() {
+  const name = document.getElementById('student-name').value || 'Чемпион';
+  const stars = getTotalStars();
+  speak(`Поздравляем, ${name}! Ты прошёл стартовый модуль Spotlight 3 и набрал ${stars} звёзд! Чаклз очень гордится тобой!`, 'ru-RU');
+}
+
+// === ФОНОВАЯ МУЗЫКА (WEB AUDIO API) ===
+let audioCtx = null;
+let musicPlaying = false;
+let musicTimer = null;
+
+function playNote(freq, dur, time) {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(freq, time);
+  gain.gain.setValueAtTime(0.06, time);
+  gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(time);
+  osc.stop(time + dur);
+}
+
+function playSfx(type) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    if (type === 'ok') {
+      playNote(523.25, 0.14, now);
+      playNote(659.25, 0.14, now + 0.12);
+      playNote(783.99, 0.25, now + 0.24);
+    } else {
+      playNote(246.94, 0.2, now);
+      playNote(220.00, 0.3, now + 0.18);
+    }
+  } catch (e) {}
+}
+
+function toggleMusic() {
+  const btn = document.getElementById('music-btn');
+  if (!musicPlaying) {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    musicPlaying = true;
+    btn.classList.add('playing');
+    btn.textContent = '⏸️ Выключить музыку';
+    const melody = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 349.23, 440.00, 392.00];
+    let step = 0;
+    musicTimer = setInterval(() => {
+      if (!musicPlaying) return;
+      playNote(melody[step % melody.length], 0.35, audioCtx.currentTime);
+      step++;
+    }, 420);
+  } else {
+    musicPlaying = false;
+    clearInterval(musicTimer);
+    btn.classList.remove('playing');
+    btn.textContent = '🎵 Включить музыку';
+  }
+}
+
+// === НАВИГАЦИЯ ===
+function switchTab(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  el.classList.add('active');
+  updateUI();
+}
+
+// === 10 ИГР ===
+const GAMES = [
+  {
+    id: 'g1', title: '1. Знакомство с героями', desc: 'Кто это на стр. 4–5?', type: 'choice',
+    questions: [
+      { prompt: 'Как зовут весёлого шимпанзе в Spotlight 3?', speak: 'Chuckles', opts: ['Chuckles', 'Larry', 'Nanny Shine', 'Paco'], ans: 'Chuckles' },
+      { prompt: 'Как переводится фраза «Welcome back!»?', speak: 'Welcome back!', opts: ['С возвращением!', 'Спокойной ночи!', 'Сколько тебе лет?', 'Дай мне ручку!'], ans: 'С возвращением!' },
+      { prompt: 'Кто говорит: «Hello! I’m Lulu!»?', speak: "Hello! I'm Lulu!", opts: ['Девочка Лулу', 'Мальчик Ларри', 'Собака', 'Учитель'], ans: 'Девочка Лулу' }
+    ]
+  },
+  {
+    id: 'g2', title: '2. How do you spell it?', desc: 'Собери имя по буквам (стр. 4)', type: 'spell',
+    questions: [
+      { prompt: 'Собери по буквам имя: LULU', word: 'LULU', hint: 'L - U - L - U' },
+      { prompt: 'Собери по буквам имя: LARRY', word: 'LARRY', hint: 'L - A - R - R - Y' },
+      { prompt: 'Собери по буквам слово: CHAIR (стр. 8)', word: 'CHAIR', hint: 'C - H - A - I - R' }
+    ]
+  },
+  {
+    id: 'g3', title: '3. Школьный портфель', desc: 'Назови школьные вещи (стр. 6)', type: 'choice',
+    questions: [
+      { prompt: '🎒 Что это? (What’s this?)', speak: "It's a school bag", opts: ['school bag', 'pencil case', 'rubber', 'umbrella'], ans: 'school bag' },
+      { prompt: '🧽 Как по-английски «ластик»?', speak: 'rubber', opts: ['rubber', 'ruler', 'pen', 'book'], ans: 'rubber' },
+      { prompt: '📏 Как по-английски «линейка»?', speak: 'ruler', opts: ['ruler', 'pencil', 'chair', 'desk'], ans: 'ruler' }
+    ]
+  },
+  {
+    id: 'g4', title: '4. Аудио-угадайка', desc: 'Послушай слово и выбери перевод', type: 'audio',
+    questions: [
+      { speak: 'pencil case', opts: ['Пенал', 'Портфель', 'Кровать', 'Зонт'], ans: 'Пенал' },
+      { speak: 'computer', opts: ['Компьютер', 'Стул', 'Одежда', 'Лампа'], ans: 'Компьютер' },
+      { speak: 'umbrella', opts: ['Зонт', 'Яблоко', 'Банан', 'Окно'], ans: 'Зонт' }
+    ]
+  },
+  {
+    id: 'g5', title: '5. Цвета радуги (стр. 5)', desc: 'Colour me red! Colour me rainbow!', type: 'choice',
+    questions: [
+      { prompt: '🌈 Как переводится «Colour me rainbow!»?', speak: 'Colour me rainbow!', opts: ['Раскрась меня радугой!', 'Посчитай до десяти!', 'Открой книгу!', 'Закрой окно!'], ans: 'Раскрась меня радугой!' },
+      { prompt: '🟢 Какой это цвет? (Green)', speak: 'green', opts: ['Зелёный', 'Жёлтый', 'Синий', 'Розовый'], ans: 'Зелёный' },
+      { prompt: '🟡 Какой это цвет? (Yellow)', speak: 'yellow', opts: ['Жёлтый', 'Красный', 'Белый', 'Коричневый'], ans: 'Жёлтый' }
+    ]
+  },
+  {
+    id: 'g6', title: '6. I Spy: Буква C (стр. 8)', desc: 'Найди предметы на букву C в комнате!', type: 'choice',
+    questions: [
+      { prompt: '🔍 I spy something beginning with C: «Chair» — это...', speak: 'Chair', opts: ['Стул', 'Кровать', 'Собака', 'Банан'], ans: 'Стул' },
+      { prompt: '🔍 Какой ещё предмет на картинке (стр. 8) начинается на C?', speak: 'Computer', opts: ['Computer (компьютер)', 'Banana (банан)', 'Dog (собака)', 'Hat (шляпа)'], ans: 'Computer (компьютер)' },
+      { prompt: '🔍 На кровати лежит одежда на букву C. Как она называется?', speak: 'Clothes', opts: ['Clothes', 'Flowers', 'Window', 'Book'], ans: 'Clothes' }
+    ]
+  },
+  {
+    id: 'g7', title: '7. I Spy: Другие буквы (стр. 8)', desc: 'Собака, банан, зонт и цветы', type: 'choice',
+    questions: [
+      { prompt: '🐕 Кто стоит у кровати на картинке со стр. 8? (буква D)', speak: 'Dog', opts: ['Dog', 'Cat', 'Chimp', 'Mouse'], ans: 'Dog' },
+      { prompt: '🍌 Что лежит на тумбочке справа на букву B?', speak: 'Banana', opts: ['Banana', 'Burger', 'Ball', 'Box'], ans: 'Banana' },
+      { prompt: '☂️ Что стоит в углу у двери на букву U?', speak: 'Umbrella', opts: ['Umbrella', 'Uniform', 'Under', 'Up'], ans: 'Umbrella' }
+    ]
+  },
+  {
+    id: 'g8', title: '8. Собери слово со стр. 8', desc: 'Составь слова из комнаты по буквам', type: 'spell',
+    questions: [
+      { prompt: '🛏️ Собери слово «кровать»: BED', word: 'BED', hint: 'B - E - D' },
+      { prompt: '👒 Собери слово «шляпа» (лежит на кровати): HAT', word: 'HAT', hint: 'H - A - T' },
+      { prompt: '🗄️ Собери слово «письменный стол»: DESK', word: 'DESK', hint: 'D - E - S - K' }
+    ]
+  },
+  {
+    id: 'g9', title: '9. Правда или Ложь (стр. 8)', desc: 'Проверь свою внимательность по картинке!', type: 'choice',
+    questions: [
+      { prompt: 'На картинке со стр. 8 на кровати лежит шляпа (a hat). Это правда?', speak: 'There is a hat on the bed', opts: ['Да, правда! (Yes)', 'Нет, ложь! (No)'], ans: 'Да, правда! (Yes)' },
+      { prompt: 'На картинке со стр. 8 на столе стоит компьютер (a computer).', speak: 'There is a computer on the desk', opts: ['Да, правда! (Yes)', 'Нет, ложь! (No)'], ans: 'Да, правда! (Yes)' },
+      { prompt: 'На картинке со стр. 8 в комнате сидит слон (an elephant).', speak: 'An elephant', opts: ['Нет, ложь! (No)', 'Да, правда! (Yes)'], ans: 'Нет, ложь! (No)' }
+    ]
+  },
+  {
+    id: 'g10', title: '10. Супер-финал Чаклза!', desc: 'Главный экзамен по стр. 4–8', type: 'choice',
+    questions: [
+      { prompt: 'Как спросить по-английски «Как это пишется по буквам?»', speak: 'How do you spell it?', opts: ['How do you spell it?', 'What is your name?', 'I spy with my little eye!', 'Welcome back!'], ans: 'How do you spell it?' },
+      { prompt: '💐 Что стоит в вазе на тумбочке (стр. 8) на букву F?', speak: 'Flowers', opts: ['Flowers', 'Fish', 'Frog', 'Feet'], ans: 'Flowers' },
+      { prompt: '🍊 Какой фрукт на букву O лежит рядом с бананом (стр. 8)?', speak: 'Orange', opts: ['Orange', 'Apple', 'Lemon', 'Pear'], ans: 'Orange' }
+    ]
+  }
+];
+
+function renderGameSelector() {
+  const el = document.getElementById('game-selector');
+  el.innerHTML = GAMES.map((g, idx) => {
+    const sc = gameScores[g.id] || 0;
+    const isDone = sc >= 30;
+    return `<button class="game-pill ${idx === currentGameIdx ? 'current' : ''} ${isDone ? 'done' : ''}" onclick="selectGame(${idx})">
+      <div class="g-num">Игра ${idx + 1} ${isDone ? '✅' : ''}</div>
+      <div class="g-title">${g.title.replace(/^\d+\.\s*/, '')}</div>
+      <div class="g-stars">⭐ ${sc} / 30</div>
+    </button>`;
+  }).join('');
+}
+
+function selectGame(idx) {
+  currentGameIdx = idx;
+  qIndex = 0;
+  currentScore = 0;
+  renderGameSelector();
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const stage = document.getElementById('game-stage');
+  const game = GAMES[currentGameIdx];
+  if (qIndex >= game.questions.length) {
+    const prev = gameScores[game.id] || 0;
+    if (currentScore > prev) {
+      gameScores[game.id] = currentScore;
+      localStorage.setItem('sp3_starter_scores', JSON.stringify(gameScores));
+    }
+    updateUI();
+    stage.innerHTML = `
+      <div style="text-align:center; padding:20px;">
+        <div style="font-size:3.5rem;">🎉⭐🎉</div>
+        <h3 style="font-size:1.6rem; color:var(--primary);">Игра пройдена!</h3>
+        <p style="font-size:1.2rem; margin:10px 0;">Ты заработал(а) <b>${currentScore}</b> из 30 звёзд в этой игре!</p>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px;">
+          <button class="btn btn-warn" onclick="selectGame(${currentGameIdx})">🔄 Сыграть ещё раз</button>
+          ${currentGameIdx < GAMES.length - 1 ? `<button class="btn btn-success" onclick="selectGame(${currentGameIdx + 1})">➡️ Следующая игра</button>` : ''}
+        </div>
+      </div>`;
+    speak('Great job! Well done!');
+    return;
+  }
+
+  const q = game.questions[qIndex];
+  if (game.type === 'choice' || game.type === 'audio') {
+    const shuffled = [...q.opts].sort(() => Math.random() - 0.5);
+    stage.innerHTML = `
+      <div class="q-header">
+        <span style="font-weight:800; color:var(--purple);">${game.title} • Вопрос ${qIndex + 1} из ${game.questions.length}</span>
+        <button class="btn btn-warn" onclick="speak('${q.speak.replace(/'/g, "\'")}')">🔊 Послушать</button>
+      </div>
+      <div class="q-prompt">${game.type === 'audio' ? '🎧 Нажми «Послушать» и выбери правильный перевод!' : q.prompt}</div>
+      <div class="options-grid">
+        ${shuffled.map(o => `<button class="opt-btn" onclick="checkChoice(this, '${o.replace(/'/g, "\'")}', '${q.ans.replace(/'/g, "\'")}')">${o}</button>`).join('')}
+      </div>
+      <div class="feedback-msg" id="q-feedback"></div>
+    `;
+    if (game.type === 'audio') setTimeout(() => speak(q.speak), 250);
+  } else if (game.type === 'spell') {
+    const letters = q.word.split('').sort(() => Math.random() - 0.5);
+    stage.innerHTML = `
+      <div class="q-header">
+        <span style="font-weight:800; color:var(--purple);">${game.title} • Задание ${qIndex + 1} из ${game.questions.length}</span>
+        <button class="btn btn-warn" onclick="speak('${q.word}')">🔊 Послушать слово</button>
+      </div>
+      <div class="q-prompt">${q.prompt}</div>
+      <div style="text-align:center; color:#666; margin-bottom:8px;">Подсказка: <b>${q.hint}</b></div>
+      <div class="answer-slots" id="spell-slots"></div>
+      <div class="letter-bank" id="spell-bank">
+        ${letters.map((ch, i) => `<button class="letter-tile" id="lt-${i}" onclick="pickLetter('${ch}', ${i}, '${q.word}')">${ch}</button>`).join('')}
+      </div>
+      <div style="text-align:center;">
+        <button class="btn btn-reset" onclick="renderQuestion()">↩️ Очистить буквы</button>
+      </div>
+      <div class="feedback-msg" id="q-feedback"></div>
+    `;
+    window._builtWord = '';
+  }
+}
+
+function checkChoice(btn, chosen, ans) {
+  const all = document.querySelectorAll('.opt-btn');
+  all.forEach(b => b.disabled = true);
+  const fb = document.getElementById('q-feedback');
+  if (chosen === ans) {
+    btn.classList.add('correct');
+    fb.style.color = '#2D6A4F';
+    fb.textContent = '✅ Верно! +10 ⭐';
+    currentScore += 10;
+    playSfx('ok');
+  } else {
+    btn.classList.add('wrong');
+    all.forEach(b => { if (b.textContent === ans) b.classList.add('correct'); });
+    fb.style.color = '#D90429';
+    fb.textContent = `❌ Ой! Правильный ответ: ${ans}`;
+    playSfx('err');
+  }
+  setTimeout(() => { qIndex++; renderQuestion(); }, 1300);
+}
+
+function pickLetter(ch, idx, targetWord) {
+  document.getElementById('lt-' + idx).classList.add('used');
+  window._builtWord += ch;
+  const slots = document.getElementById('spell-slots');
+  slots.innerHTML += `<button class="slot-tile">${ch}</button>`;
+  speak(ch);
+  if (window._builtWord.length === targetWord.length) {
+    const fb = document.getElementById('q-feedback');
+    if (window._builtWord === targetWord) {
+      fb.style.color = '#2D6A4F';
+      fb.textContent = `✅ Супер! Слово ${targetWord} собрано! +10 ⭐`;
+      currentScore += 10;
+      playSfx('ok');
+      setTimeout(() => speak(targetWord), 350);
+    } else {
+      fb.style.color = '#D90429';
+      fb.textContent = `❌ Получилось ${window._builtWord}, а нужно ${targetWord}`;
+      playSfx('err');
+    }
+    setTimeout(() => { qIndex++; renderQuestion(); }, 1400);
+  }
+}
+
+// === ИНТЕРАКТИВНАЯ КОМНАТА (СТР. 8) ===
+function renderRoom() {
+  const grid = document.getElementById('room-items-grid');
+  grid.innerHTML = ROOM_WORDS.map((item, i) => `
+    <div class="room-item-card" onclick="handleRoomClick(${i})">
+      <span class="emoji">${item.emoji}</span>
+      <div class="label">${item.en} (${item.letter})</div>
+      <div class="sub">${item.ru}</div>
+    </div>
+  `).join('');
+}
+
+function startRoomSpy() {
+  roomSpyTarget = ROOM_WORDS[Math.floor(Math.random() * ROOM_WORDS.length)];
+  const banner = document.getElementById('room-spy-banner');
+  banner.textContent = `🎯 Найди в комнате предмет на букву «${roomSpyTarget.letter}»! (Подсказка: ${roomSpyTarget.ru})`;
+  speak(`I spy with my little eye something beginning with ${roomSpyTarget.letter}`);
+}
+
+function handleRoomClick(idx) {
+  const item = ROOM_WORDS[idx];
+  speak(`${item.letter}! ${item.en}!`);
+  const banner = document.getElementById('room-spy-banner');
+  if (roomSpyTarget) {
+    if (item.letter === roomSpyTarget.letter) {
+      banner.style.color = '#2D6A4F';
+      banner.textContent = `✅ Молодец! Ты нашёл предмет на букву ${item.letter}: ${item.en} (${item.ru})!`;
+      playSfx('ok');
+      roomSpyTarget = null;
+    } else {
+      banner.style.color = '#D90429';
+      banner.textContent = `❌ Это ${item.en} (на букву ${item.letter}), а мы ищем предмет на букву ${roomSpyTarget.letter}!`;
+      playSfx('err');
+    }
+  } else {
+    banner.style.color = '#1982C4';
+    banner.textContent = `🔊 ${item.en} ${item.tr} — ${item.ru} (начинается на букву ${item.letter})`;
+  }
+}
+
+// === ШПАРГАЛКА ===
+function renderCheatSheet() {
+  document.getElementById('phrases-list').innerHTML = PHRASES.map(p => `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; border-bottom:1px dashed #e0c97f;">
+      <div>
+        <div style="font-weight:800; color:var(--blue); font-size:1.05rem;">${p.en} <span style="font-weight:400; color:#666; font-size:0.85rem;">${p.tr}</span></div>
+        <div style="color:#333;">${p.ru}</div>
+      </div>
+      <button class="speak-btn" onclick="speak('${p.en.replace(/'/g, "\'")}')">🔊</button>
+    </div>
+  `).join('');
+
+  const makeCards = (arr) => arr.map(w => `
+    <div class="word-card">
+      <div class="word-top">
+        <div>
+          <div class="word-en">${w.emoji || ''} ${w.en}</div>
+          <div class="word-tr">${w.tr}</div>
+        </div>
+        <button class="speak-btn" onclick="speak('${w.en.replace(/'/g, "\'")}')">🔊</button>
+      </div>
+      <div class="word-ru">${w.ru}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('cheat-school').innerHTML = makeCards(SCHOOL_WORDS);
+  document.getElementById('cheat-room').innerHTML = makeCards(ROOM_WORDS);
+  document.getElementById('cheat-colors').innerHTML = makeCards(COLOR_WORDS);
+}
+
+// === ПОДАРКИ ===
+const GIFTS = [
+  { stars: 50, icon: '🍌', title: 'Золотой банан Чаклза', desc: 'Открывается за 50 звёзд! Секретный перекус весёлого шимпанзе.', phrase: 'Yummy banana for Chuckles!' },
+  { stars: 150, icon: '🎒', title: 'Волшебный рюкзак Няни Шайн', desc: 'Открывается за 150 звёзд! В нём помещаются все пятёрки по английскому.', phrase: 'Magic school bag!' },
+  { stars: 250, icon: '👑', title: 'Корона Мастера I Spy', desc: 'Открывается за 250 звёзд! Главная награда за знание всех слов со стр. 4–8.', phrase: 'You are the champion of Spotlight 3!' }
+];
+
+function renderGifts() {
+  const total = getTotalStars();
+  document.getElementById('gift-stars-count').textContent = total;
+  document.getElementById('gifts-grid').innerHTML = GIFTS.map(g => {
+    const unlocked = total >= g.stars;
+    return `<div class="gift-card ${unlocked ? '' : 'locked'}">
+      <div class="gift-icon">${unlocked ? g.icon : '🔒'}</div>
+      <h3>${g.title}</h3>
+      <p style="margin:8px 0; font-size:0.95rem;">${g.desc}</p>
+      <div style="font-weight:800; color:${unlocked ? '#2D6A4F' : '#666'}; margin-bottom:10px;">
+        ${unlocked ? '✅ ПОДАРОК ОТКРЫТ!' : `Нужно ещё ${g.stars - total} ⭐ (из ${g.stars} ⭐)`}
+      </div>
+      ${unlocked ? `<button class="btn btn-warn" onclick="speak('${g.phrase}')">🎉 Активировать подарок</button>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// === ОБНОВЛЕНИЕ ИНТЕРФЕЙСА ===
+function getTotalStars() {
+  return Object.values(gameScores).reduce((a, b) => a + b, 0);
+}
+
+function updateUI() {
+  const total = getTotalStars();
+  document.getElementById('total-stars').textContent = total;
+  document.getElementById('cert-stars').textContent = total;
+  let rank = 'Начинающий исследователь';
+  if (total >= 250) rank = 'Гранд-мастер Spotlight 3 🏆';
+  else if (total >= 150) rank = 'Знаток английского 🌟';
+  else if (total >= 50) rank = 'Юный следопыт I Spy 🔍';
+  document.getElementById('cert-rank').textContent = rank;
+  renderGameSelector();
+  renderGifts();
+}
+
+function resetProgress() {
+  if (confirm('Сбросить все заработанные звёзды и начать заново?')) {
+    gameScores = {};
+    localStorage.removeItem('sp3_starter_scores');
+    selectGame(0);
+    updateUI();
+  }
+}
+
+// === СТАРТ ===
+document.getElementById('cert-date').textContent = new Date().toLocaleDateString('ru-RU');
+renderCheatSheet();
+renderRoom();
+selectGame(0);
+updateUI();
+</script>
+</body>
+</html>
